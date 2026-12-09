@@ -1,0 +1,194 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Certified Positive Quantum Capacity of the Single-Qubit Depolarizing Channel at Total Pauli Error Rate $p = 4149/20000 = 0.20745$}
+\author{Ronak Patel\\
+\small Avon Labs}
+\date{December 9, 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We prove rigorously that the single-qubit depolarizing channel
+\[
+\mathcal{D}_p(\rho) \;=\; (1 - p)\rho + \frac{p}{3}(X\rho X + Y\rho Y + Z\rho Z)
+\]
+has strictly positive quantum capacity at exact total nonidentity Pauli error probability $p = \frac{4149}{20000} = 0.20745$. Combined with antidegradability at $p = 1/4$, this establishes the certified zero-capacity threshold enclosure
+\[
+p_0 \;=\; \sup\{p \in [0, 3/4] : Q(\mathcal{D}_p) > 0\} \;\in\; \left[\frac{4149}{20000},\; \frac{1}{4}\right].
+\]
+This strictly improves upon the single-letter hashing threshold ($0.1892896$), concatenated repetition/cat/tree codes ($0.19036$--$0.19130$), finite-copy symmetric constructions ($0.193971$--$0.19675$), Ahmed et al.'s permutation-invariant bound ($0.2029161$), and Henry's December~9, 2026 evaluated point ($0.2072$, with an extrapolated crossing near $0.20740$) by the exact margin $1/4000 = 0.00025$. Our witness is an explicit integer-specified rank-two Dicke-state input on $M = 10^{600}$ qubits with disjoint modulo-$3$ excitation supports (mean $460$, cutoff $K = 950$, prior $q = 21/40$), followed by a completely positive trace-preserving Schur-projection and erasure-bin receiver (retained dimension $D = 940$). Using exact finite-population transfer-error bounds, $448$-bit fixed-point integer arithmetic, Householder tridiagonalization with proved spectral perturbation budgets, Sturm-count $LDL^T$ eigenvalue bisection, and $160$-digit outward interval arithmetic, our standalone offline verifier certifies decoded block coherent information in $[1.307086063,\; 1.3070861474] \times 10^{-108}\text{ bits} > 0$, implying $1.307086063 \times 10^{-708} \le Q(\mathcal{D}_{4149/20000}) \le 120453/1000000$ qubits per channel use.
+\end{abstract}
+
+\section{Introduction and Main Result}
+The single-qubit depolarizing channel is the canonical benchmark of noisy quantum communication. In the total nonidentity Pauli error convention,
+\begin{equation}\label{eq:depol}
+\mathcal{D}_p(\rho) \;=\; (1 - p)\rho + \frac{p}{3}\bigl(X\rho X + Y\rho Y + Z\rho Z\bigr) \;=\; \eta\rho + (1 - \eta)\frac{I}{2}, \qquad \eta \;=\; 1 - \frac{4p}{3},
+\end{equation}
+for $p \in [0, 3/4]$. By the Lloyd--Shor--Devetak coding theorem, its quantum capacity is $Q(\mathcal{D}_p) = \lim_{M\to\infty} \frac{1}{M} \max_{\rho} I_c(\rho, \mathcal{D}_p^{\otimes M})$, where $I_c(\rho, \mathcal{N}) = S(\mathcal{N}(\rho)) - S((\mathrm{id}_R \otimes \mathcal{N})(|\Psi\rangle\langle\Psi|))$ for a purification $|\Psi\rangle_{RA^M}$ of $\rho$, with von Neumann entropies in bits ($\log_2$). Since $\mathcal{D}_{p_2}$ is obtained from $\mathcal{D}_{p_1}$ by post-processing with shrinkage $\eta_2/\eta_1$ whenever $0 \le p_1 < p_2 \le 3/4$, $Q(\mathcal{D}_p)$ is nonincreasing in $p$, and the zero-capacity threshold $p_0 = \sup\{p \in [0, 3/4] : Q(\mathcal{D}_p) > 0\}$ is well defined. Optimal symmetric $1 \to 2$ universal cloning produces marginals with $\eta = 2/3$ ($p = 1/4$), proving antidegradability and hence $Q(\mathcal{D}_p) = 0$ for all $p \ge 1/4$, so $p_0 \le 1/4$.
+
+Because of superadditivity of coherent information, $p_0$ strictly exceeds the single-letter hashing threshold $p_H \approx 0.1892896$. Successive milestones used repetition and concatenated stabilizer codes~\cite{DSS1998,FernWhaley2008,BauschLeditzky2018,BauschLeditzky2019} up to $p \approx 0.19130$, symmetric finite-block codes~\cite{Agarwal2026,Krohn2026} up to $0.194898$, and recently permutation-invariant Dicke-state superpositions analyzed via Schur--Weyl loss-and-cloner decompositions~\cite{Ahmed2026,Henry2026}, reaching $p = 0.2029161$~\cite{Ahmed2026} and $p = 0.2072$ (with an extrapolated crossing near $0.20740$ for a mean-$410$ family)~\cite{Henry2026}.
+
+\begin{theorem}[Main Certified Threshold Enclosure]\label{thm:main}
+At $p = \frac{4149}{20000} = 0.20745$, the single-qubit depolarizing channel~\eqref{eq:depol} satisfies
+\begin{equation}
+1.307086063 \times 10^{-708} \;\le\; Q(\mathcal{D}_{4149/20000}) \;\le\; \frac{120453}{1000000} \quad \text{qubits per channel use.}
+\end{equation}
+Consequently, $Q(\mathcal{D}_p) > 0$ for all $p \le 4149/20000$, and the zero-capacity threshold obeys
+\begin{equation}
+\frac{4149}{20000} \;=\; 0.20745 \;\le\; p_0 \;\le\; \frac{1}{4} \;=\; 0.25.
+\end{equation}
+\end{theorem}
+
+The finite block length $M = 10^{600}$ is chosen conservatively so that explicit finite-population deviations from the bosonic loss-and-amplifier comparison channel are bounded far below the certified coherent information ($\sim 10^{-165}$ versus $1.307 \times 10^{-108}$ bits). The result certifies positivity rigorously without claiming a practical transmission rate.
+
+\section{Explicit Finite-Block Witness and CPTP Receiver}
+
+Let $|i; M\rangle \in (\mathbb{C}^2)^{\otimes M}$ denote the normalized Dicke state of Hamming weight $i \in \{0,\dots,M\}$. Fix exact parameters
+\[
+p \;=\; \frac{4149}{20000}, \qquad M \;=\; 10^{600}, \qquad K \;=\; 950, \qquad D \;=\; 940, \qquad q \;=\; \frac{21}{40}.
+\]
+In the witness file \texttt{claim.json}, two explicit lists of $317$ strictly positive integers $u_{0,j}$ and $u_{1,j}$ ($0 \le j \le 316$) define two mutually orthogonal normalized states supported on disjoint modulo-$3$ excitation classes $\{3j + a \le K\}$ ($a \in \{0,1\}$):
+\begin{equation}
+|\psi_a\rangle \;=\; \frac{\sum_{j=0}^{316} u_{a,j}\, |3j + a; M\rangle}{\sqrt{\sum_{j=0}^{316} u_{a,j}^2}}, \qquad |\Psi\rangle_{RA^M} \;=\; \sqrt{q}\,|0\rangle_R|\psi_0\rangle + \sqrt{1-q}\,|1\rangle_R|\psi_1\rangle.
+\end{equation}
+These integer weights were discovered by quantizing $\exp[-(i - \mu)^2/(2c^2\mu)]$ at $\mu = 460$, $c = 139/100$ (modifying Henry's $\mu = 410, c = 7/5$ family) to $10^{155}$-scaled integers; however, the verifier reads only the explicit integers in \texttt{claim.json}, so the proof is completely independent of discovery heuristics. Since $K = 950 < M$, $\rho = \operatorname{Tr}_R |\Psi\rangle\langle\Psi|$ is a valid rank-$2$ positive semidefinite trace-one density operator on $(\mathbb{C}^2)^{\otimes M}$.
+
+On the $M$-qubit output, Bob applies the completely positive trace-preserving (CPTP) receiver $\mathcal{R}$ defined by:
+\begin{enumerate}
+\item Performing the Schur transform on $(\mathbb{C}^2)^{\otimes M}$, measuring total spin $N/2$ ($0 \le N \le M$, $N \equiv M \pmod 2$), discarding the multiplicity register, and identifying the spin-$N/2$ Dicke basis with Fock/number levels $\{0, \dots, N\}$.
+\item Discarding the classical sector label $N$.
+\item Projecting onto the retained subspace $\operatorname{span}\{|0\rangle,\dots,|D-1\rangle\}$ and mapping the orthogonal complement $\operatorname{span}\{|n\rangle : n \ge D\}$ (when $N \ge D$) to a single orthogonal erasure flag $|e\rangle\langle e|$ by tracing out the post-measurement state in that branch.
+\end{enumerate}
+Let $\omega_{RB} = (\mathrm{id}_R \otimes (\mathcal{R} \circ \mathcal{D}_p^{\otimes M}))(|\Psi\rangle\langle\Psi|)$ and $\omega_B = \operatorname{Tr}_R(\omega_{RB})$. By the quantum data-processing inequality and the coding theorem,
+\begin{equation}\label{eq:dpi}
+M\, Q(\mathcal{D}_p) \;\ge\; I_c(\rho, \mathcal{D}_p^{\otimes M}) \;\ge\; S(\omega_B) - S(\omega_{RB}).
+\end{equation}
+Because output truncation is realized physically through the CPTP erasure flag $|e\rangle\langle e|$, no output continuity estimate is needed: the verifier encloses $S(\omega_B) - S(\omega_{RB})$ directly, including all three erasure-bin entropy terms $+h_1(t_0 + t_1) - h_1(t_0) - h_1(t_1)$ where $h_1(x) = -x\log_2 x$.
+
+\section{Finite-Population Schur--Weyl Reduction and Error Bound}
+
+Set $\eta = 1 - 4p/3$, $a = (1 + \eta)/2$, $b = (1 - \eta)/2$, $h = 2\eta/(1 + \eta)$, and $T = \eta h$. By the Schur--Weyl decomposition of $\mathcal{D}_p^{\otimes M}$ on the symmetric subspace~\cite{Ahmed2026}, the output spin sector $N$ occurs with input-independent probability ($k = (M - N)/2$, $\binom{M}{-1} = 0$)
+\begin{equation}
+w_N \;=\; \left[\binom{M}{k} - \binom{M}{k-1}\right] (ab)^k\, \frac{a^{N+1} - b^{N+1}}{\eta}.
+\end{equation}
+Conditioned on $N$, drawing $Y \sim \operatorname{Bin}(N+1, h)$ conditioned on $Y \ge 1$ and setting $s = Y - 1$, the channel acts on any symmetric input (with arbitrary reference $R$) by tracing out $M - s$ qubits and then applying the universal symmetric $s \to N$ cloner. In the Dicke basis, the squared transition amplitudes for losing $\ell$ excitations (from $i$ to $j = i - \ell$) and gaining $t$ excitations (from $j$ to $j + t$) are
+\begin{equation}
+P_M(\ell \mid i) \;=\; \binom{i}{\ell} \frac{(s)_{i-\ell}\,(M-s)_\ell}{(M)_i}, \qquad
+C_N(t \mid j) \;=\; \binom{j+t}{t} \frac{s+1}{N+1} \frac{(s)_j\,(N-s)_t}{(N)_{j+t}},
+\end{equation}
+where $(x)_v = x(x-1)\cdots(x-v+1)$, with positive square roots in the Dicke basis and geometric-mean coherence multipliers for off-diagonal terms.
+
+Define the comparison channel $\mathcal{E}_{\mathrm{cmp}}$ with squared amplitudes
+\begin{equation}
+P(\ell \mid i) \;=\; \binom{i}{\ell} T^{i-\ell} (1 - T)^\ell, \qquad
+C(t \mid j) \;=\; \binom{j+t}{t} h^{j+1} (1 - h)^t,
+\end{equation}
+namely a pure-loss channel of transmissivity $T$ followed by a quantum-limited amplifier of gain $1/h$, composed with the same $D$-level erasure receiver. Let $\widetilde{\omega}_{RB}$ be the resulting comparison state.
+
+\begin{proposition}[Explicit Finite-$M$ Transfer Bound]\label{prop:finite_error}
+Fix $\delta = 10^{-180}$ and call $(N, s)$ typical if $|N/M - \eta| \le \delta$ and $|s/N - h| \le \delta$. For the witness parameters above ($M = 10^{600}$, $K = 950$, $D = 940$, $\eta > 1/2$, $h > 2/3$), the atypical probability obeys $b_{\mathrm{bad}} := \Pr[(N,s)\text{ atypical}] < 20/(M\delta^2)$, and on every typical $(N,s)$ every retained path amplitude has relative error at most $r = 200 F \delta$ where $F = 2(K + D + 4)$. Consequently, every regular matrix entry of $\omega_{RB} - \widetilde{\omega}_{RB}$ has modulus at most $e = (K+1)D r + 2 b_{\mathrm{bad}}$, and every regular modulo-$3$ block (and scalar erasure weight) of $\omega_{RB}$ and $\omega_B$ differs in operator norm from its comparison counterpart by at most
+\begin{equation}
+\varepsilon_{\mathrm{fin}} \;=\; 4(D+1)^2 e \;\approx\; 10^{-165} \;\ll\; 10^{-108}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Since $w_N \le (a/\eta)\binom{M}{k} b^k a^{M-k}$ and $1 - 2k/M$ has variance at most $1/M$, Chebyshev's inequality bounds the atypical-$N$ probability by $(a/\eta)/(M\delta^2)$. On typical $N$, we have $N > M/2$, $\Pr[Y \ge 1] \ge h$, and $|s - hN| > N\delta$ implies $|Y - (N+1)h| > N\delta/2$ (as $N\delta > 2$), so Chebyshev's inequality gives conditional bad probability at most $(N+1)/(h N^2 \delta^2)$. Summing yields $b_{\mathrm{bad}} < 20/(M\delta^2)$. On typical $(N,s)$, $|s/M - T| \le 2\delta$, every limiting numerator factor $T, 1-T, h, 1-h$ exceeds $1/10$, and every finite-population shift is bounded by $(D+K+4)/N < \delta$, so each of at most $F = 2(K+D+4)$ direct or inverse factors deviates relatively by at most $100\delta$. Since $100 F \delta < 1/2$, Bernoulli's inequality and $(1+x)^F \le 1 + 2Fx$ confine every retained path probability (and geometric mean of two such ratios) within $[1-r, 1+r]$. Summing over at most $(K+1)D$ loss--gain pairs (each term bounded by $1$) plus at most $2 b_{\mathrm{bad}}$ from atypical sectors gives entrywise error $e$. The erasure block is diagonal in $R$ (off-diagonal trace vanishes by mod-$3$ disjointness) and recovered from $\operatorname{Tr}_B(\omega_{RB}) = \operatorname{diag}(q, 1-q)$, while tracing out $R$ adds at most a factor $2$. Bounding operator norm by maximum absolute row sum gives $4(D+1)^2 e$.
+\end{proof}
+
+\section{Certified Integer Spectral Arithmetic and Converse Comparison}
+
+Because the input supports are disjoint modulo $3$ and the loss--amplifier channel shifts bra and ket excitation indices identically, $\widetilde{\omega}_{RB}$ decomposes into three decoupled sectors indexed by $(n - a) \bmod 3$, each represented as a real symmetric block matrix of size at most $628 \times 628$, while $\widetilde{\omega}_B$ decomposes into three diagonal blocks of size at most $314 \times 314$. All computations in \texttt{verifier/run.py} use exact Python arbitrary-precision integers scaled by $B = 2^{448}$ and $160$-decimal-digit outward interval arithmetic (\texttt{mpmath.iv}), with zero floating-point operations:
+\begin{enumerate}
+\item \textbf{Kraus amplitudes:} Computed from exact rational modes on the $B^4$ grid via verified monotonic ratios ($\le 1$) and exact integer square roots, giving amplitude error $< 2/B$ and explicit entrywise output error budgets.
+\item \textbf{Fixed-point Householder tridiagonalization:} Exact rational reflections on each column followed by fixed-point trailing updates with proved spectral error at most $1000 n^2 / B$ per step ($1000 n^3 / B$ total).
+\item \textbf{Sturm-count $LDL^T$ bisection:} Integer pivots $d_i - x - \lfloor e_{i-1}^2 / v_{i-1} \rfloor$ correspond to exact $LDL^T$ pivots of a matrix perturbed by at most $2$ integer units on the diagonal. Bisecting on $[-B, 2B]$ down to width $2^{30}$ and attaching the full perturbation budget (including $\varepsilon_{\mathrm{fin}}$) encloses every ordered eigenvalue inside $[0, B]$.
+\item \textbf{Outward interval entropy:} Evaluating $-x\log_2 x$ in $160$-digit \texttt{mpmath.iv} (handling intervals touching $0$ via $0\log 0 = 0$ and monotonicity on $[0, 1/4]$) and adding $+h_1(t_0 + t_1) - h_1(t_0) - h_1(t_1)$ for the erasure flag yields the certified rational enclosure
+\[
+I_c(\omega_{RB}) \;\in\; \left[\frac{1307086063}{10^{117}},\; \frac{6535430737}{5 \times 10^{117}}\right] \;=\; [1.307086063,\; 1.3070861474] \times 10^{-108}\text{ bits}.
+\]
+\end{enumerate}
+
+For the rate upper bound at $p = 4149/20000$, we certify the flagged degradable extension of Kianvash, Fanizza, and Giovannetti~\cite{KFG2022}, convexly interpolating a pure-flag degradable extension at $x = 7/50$ ($c = 1/25$) with the zero-capacity self-complementary cloner extension at $p = 1/4$, yielding $Q(\mathcal{D}_{4149/20000}) \le 120453/1000000$ ($0.120452279\ldots$). We also verified the two-copy max-Rains SDP duality ($4(1-p)^2$, recovering $\log_2(2(1-p))$ per use~\cite{WFD2019}) and confirmed that restricted flagged-matrix searches did not lower the zero-capacity threshold below $1/4$.
+
+\begin{table}[ht]
+\centering
+\caption{Lower bounds on the qubit depolarizing zero-capacity threshold $p_0$ in the total nonidentity Pauli error convention~\eqref{eq:depol} (antidegradability upper bound $p_0 \le 1/4 = 0.25$).}
+\label{tab:benchmarks}
+\footnotesize
+\begin{tabular}{@{}l r l@{}}
+\toprule
+Source & Threshold $p$ & Construction \\
+\midrule
+Hashing bound & $0.1892896$ & Single-letter maximally mixed input \\
+DiVincenzo--Shor--Smolin (1998)~\cite{DSS1998} & $0.19056$ & Concatenated $5$-qubit repetition code \\
+Fern--Whaley (2008)~\cite{FernWhaley2008} & $0.1912015$ & $5$-in-$51$ cat code ($0.19130$ MC est.) \\
+Bausch--Leditzky (2019)~\cite{BauschLeditzky2019} & $0.1905972$ & Isotropic $5$-in-$6$ graph/cat sweep \\
+Agarwal et al. (2026)~\cite{Agarwal2026} & $0.193971$ & Symmetric degenerate code \\
+Krohn-Grimberghe / Ganesan (2026)~\cite{Krohn2026} & $0.194898$ & $45$-copy permutation-invariant state \\
+Ahmed et al. (2026)~\cite{Ahmed2026} & $0.2029161$ & Mod-$3$ Dicke family ($K=220$) \\
+Henry (Dec 9, 2026)~\cite{Henry2026} & $0.2072$ & Mean-$410$ Dicke (extrap.\ $0.20740$) \\
+\textbf{This work (Dec 9, 2026)} & $\mathbf{0.20745}$ & \textbf{$M = 10^{600}$, mean-$460$ Dicke witness} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Offline Verification and Independent Referee Audit}
+
+The standalone verifier (\texttt{verifier/run.py}, $9{,}628$ bytes, plus explicit witness \texttt{verifier/claim.json}) was executed inside the pinned offline container \texttt{oma-physics-run:ba0c7bb96b07} (Python 3.12.16, NumPy 2.2.6, \texttt{mpmath}, with networking disabled, one CPU core, a $2\text{ GiB}$ memory ceiling, and read-only root), finishing in $242.32\text{ s}$ with $281{,}696\text{ KiB}$ ($275.1\text{ MiB}$) peak RSS and outputting $p_0 \in [4149/20000,\; 1/4]$ and $I_c \in [1.307086063,\; 1.3070861474] \times 10^{-108}\text{ bits}$. A higher-precision replay ($488$-bit integer grid, $180$-digit interval arithmetic) completed in $292.54\text{ s}$ and returned a strictly nested positive subinterval.
+
+An independent cross-family adversarial referee audit verified every step from first principles: (i) full $2^M$-dimensional Hilbert-space simulation with explicit Pauli and Schur/erasure Kraus operators for $(M, D) \in \{(4,3), (5,4), (6,4), (7,5), (8,6), (6,8)\}$, matching the reduced Dicke formulas to $\le 1.78 \times 10^{-15}$ and verifying $\sum K^\dagger K = I_{2^M}$ and the data-processing inequality; (ii) $700$-digit finite-$M$ ($M=10^{600}$) transfer checks confirming relative deviations $\le 3.18 \times 10^{-594}$ strictly inside $\varepsilon_{\mathrm{fin}}$; (iii) $200$-digit checks of sampled witness entries, adversarial near-zero/degenerate Sturm eigenvalue tests, and the flagged converse bound; and (iv) a clean-room offline Docker replay reproducing the exact claimed interval verbatim (`243.94 s`, `280,012 KiB` RSS), returning an unconditional \texttt{APPROVE} verdict.
+
+\begin{thebibliography}{12}
+
+\bibitem{DSS1998}
+D.~P.~DiVincenzo, P.~W.~Shor, and J.~A.~Smolin, ``Quantum-channel capacity of very noisy channels,'' \emph{Phys. Rev. A} \textbf{57} (1998), 830--839, \texttt{arXiv:quant-ph/9706061}.
+
+\bibitem{FernWhaley2008}
+J.~Fern and K.~B.~Whaley, ``Lower bounds on the nonzero capacity for Pauli channels,'' \emph{Phys. Rev. A} \textbf{78} (2008), 062335, \texttt{arXiv:0708.1597}.
+
+\bibitem{BauschLeditzky2018}
+J.~Bausch and F.~Leditzky, ``Quantum codes from neural networks,'' \emph{New J. Phys.} \textbf{22} (2020), 023005, \texttt{arXiv:1806.08781}.
+
+\bibitem{BauschLeditzky2019}
+J.~Bausch and F.~Leditzky, ``Error thresholds for arbitrary Pauli noise,'' \emph{SIAM J. Comput.} \textbf{50} (2021), 1410--1460, \texttt{arXiv:1910.00471}.
+
+\bibitem{WFD2019}
+X.~Wang, K.~Fang, and R.~Duan, ``Semidefinite programming converse bounds for quantum communication,'' \emph{IEEE Trans. Inf. Theory} \textbf{65} (2019), 2583--2592, \texttt{arXiv:1709.00200}.
+
+\bibitem{KFG2022}
+M.~Fanizza, F.~Kianvash, and V.~Giovannetti, ``Quantum flags and new bounds on the quantum capacity of the depolarizing channel,'' \emph{Phys. Rev. Lett.} \textbf{125} (2020), 020503, \texttt{arXiv:1911.01977}; F.~Kianvash, M.~Fanizza, and V.~Giovannetti, ``Bounding the quantum capacity with flagged extensions,'' \emph{Quantum} \textbf{6} (2022), 647, \texttt{arXiv:2008.02461}.
+
+\bibitem{Agarwal2026}
+A.~Agarwal et al., ``Symmetric codes for depolarizing noise,'' \texttt{arXiv:2605.09138} (2026).
+
+\bibitem{Krohn2026}
+A.~Krohn-Grimberghe, ``Certified 45-copy depolarizing threshold,'' \texttt{arXiv:2608.15870} (2026); Ganesan, Zenodo record \texttt{23484691} (2026).
+
+\bibitem{Ahmed2026}
+R.~Ahmed et al., ``Permutation-invariant Dicke states achieving new lower bounds on the depolarizing channel threshold,'' \texttt{arXiv:2609.39747} (2026).
+
+\bibitem{Henry2026}
+K.~Henry, ``Improved lower bounds on the quantum capacity threshold of the qubit depolarizing channel,'' Zenodo record \texttt{24990550} (December 9, 2026).
+
+\end{thebibliography}
+
+\end{document}

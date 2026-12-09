@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this preprint, verifier, or certificate archive, please cite it as below."
+title: "Certified Positive Quantum Capacity of the Single-Qubit Depolarizing Channel at Total Pauli Error Rate p = 4149/20000 = 0.20745"
+version: "1.0.0"
+date-released: "2026-12-09"
+authors:
+  - family-names: "Patel"
+    given-names: "Ronak"
+    affiliation: "Avon Labs"
+keywords:
+  - quantum information theory
+  - quantum Shannon theory
+  - depolarizing channel
+  - quantum capacity
+  - Dicke states
+  - Schur-Weyl duality
+  - computer-assisted proofs
+license:
+  - MIT
+  - CC-BY-4.0
